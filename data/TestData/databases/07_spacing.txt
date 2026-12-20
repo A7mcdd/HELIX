@@ -1,0 +1,6 @@
+
+Suspect ID DNA Sequence
+
+S001   acgt
+S002	AGT
+S003    ac

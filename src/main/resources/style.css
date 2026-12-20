@@ -1,0 +1,79 @@
+.root {
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 14px;
+    -fx-background-color: #f1f5fa;
+    -fx-accent: #007d74;
+    -fx-focus-color: #008e85;
+    -fx-faint-focus-color: transparent;
+}
+.label { -fx-text-fill: #425974; }
+.header { -fx-padding: 17 24; -fx-background-color: #102942; }
+.header .label { -fx-text-fill: #9ce4d9; }
+.header .brand { -fx-font-size: 21px; -fx-text-fill: white; -fx-font-weight: bold; }
+.workspace { -fx-padding: 20 24; }
+.sidebar { -fx-padding: 22 18; -fx-background-color: white; }
+.title { -fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #102942; }
+.button {
+    -fx-background-radius: 7; -fx-padding: 9 15;
+    -fx-background-color: #e2ecf5; -fx-text-fill: #183d5c;
+    -fx-font-weight: bold; -fx-cursor: hand;
+}
+.button:hover { -fx-background-color: #cee1f2; }
+.button:focused { -fx-effect: dropshadow(gaussian,#52beba,5,0.5,0,0); }
+.button.primary { -fx-background-color: #00796f; -fx-text-fill: white; }
+.button.primary:hover { -fx-background-color: #005e57; }
+.text-area, .text-field { -fx-font-family: Consolas; -fx-text-fill: #16354a; }
+.text-area .content { -fx-background-color: #f4f8fb; }
+.card { -fx-background-color: white; -fx-background-radius: 10; -fx-padding: 10 14; -fx-cursor: hand; }
+.card:hover { -fx-background-color: #e4f6f1; }
+.score { -fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #00796f; }
+.sequence { -fx-background-color: #eff6f8; -fx-padding: 4 7; }
+.scroll-pane, .scroll-pane > .viewport, .tab-header-background { -fx-background-color: transparent; }
+.tab-pane .tab { -fx-background-color: #e1eaf4; -fx-padding: 8 14; -fx-background-radius: 7 7 0 0; }
+.tab:selected { -fx-background-color: #183d5c; }
+.tab:selected .tab-label { -fx-text-fill: white; }
+.table-view { -fx-background-color: white; -fx-table-cell-border-color: transparent; }
+.table-view .column-header, .table-view .filler { -fx-background-color: #dfe9f2; -fx-pref-height: 40; }
+.table-view .column-header .label { -fx-alignment: center-left; -fx-padding: 0 9; }
+.table-row-cell { -fx-background-color: white; }
+.table-row-cell:odd { -fx-background-color: #f7fafd; }
+.table-cell { -fx-text-fill: #203c56; -fx-alignment: center-left; -fx-padding: 0 10; }
+.table-row-cell:filled:selected { -fx-background-color: #c3ede4; }
+.table-row-cell:filled:selected .table-cell { -fx-text-fill: #064d46; }
+
+/* Keep selected tabs readable even when the table has focus. */
+.tab-pane > .tab-header-area > .headers-region > .tab .tab-label {
+    -fx-text-fill: #213f58; -fx-font-weight: bold;
+}
+.tab-pane > .tab-header-area > .headers-region > .tab:selected {
+    -fx-background-color: #143853;
+}
+.tab-pane > .tab-header-area > .headers-region > .tab:selected .tab-label {
+    -fx-text-fill: #ffffff;
+}
+.tab-pane > .tab-header-area > .headers-region > .tab:disabled { -fx-opacity: 0.66; }
+.walk { -fx-background-color: white; -fx-padding: 14; }
+.walk .note { -fx-background-color: #e6f4f2; -fx-padding: 9 12;
+    -fx-text-fill: #095851; -fx-font-weight: bold; -fx-background-radius: 6; }
+.walk .combo-box { -fx-background-color: #e6eef6; }
+.walk .progress-bar > .bar { -fx-background-color: #008679; }
+.table-row-cell:filled:selected .table-cell { -fx-border-color: transparent; }
+/* HELIX light */
+.header { -fx-padding: 9 23; -fx-background-color: #102942; }
+.header .brand { -fx-font-size: 20px; }
+.sidebar { -fx-padding: 18; }
+.workspace { -fx-padding: 16 20; }
+.button { -fx-padding: 8 12; }
+.inspector { -fx-background-color: #f0f5fa; -fx-background-radius: 12; -fx-padding: 18; }
+.inspector .note { -fx-background-color: #d5efeb; -fx-font-size: 15px; -fx-font-family: Consolas; }
+.metric { -fx-text-fill: #0b746e; -fx-font-size: 18px; -fx-font-weight: bold; }
+.progress-bar .track { -fx-background-color: #dae6eb; -fx-background-radius: 6; }
+.progress-bar .bar { -fx-background-color: #07857b; -fx-background-radius: 6; -fx-background-insets: 0; -fx-padding: 4; }
+.chart-plot-background { -fx-background-color: white; }
+.chart-bar { -fx-bar-fill: #0d837a; }
+.chart-bar.data1 { -fx-bar-fill: #3777af; }
+.chart-bar.data2 { -fx-bar-fill: #de8927; }
+.axis { -fx-tick-label-fill: #28425b; -fx-background-color: transparent; }
+.table-cell { -fx-font-size: 13px; }
+.card { -fx-border-color: #dce7f1; -fx-border-radius: 10; }
+.text-field:readonly { -fx-background-color: #eaf2f7; }
