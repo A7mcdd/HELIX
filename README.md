@@ -4,7 +4,7 @@
 ![JavaFX 21](https://img.shields.io/badge/JavaFX-21-007C78?style=for-the-badge)
 ![Maven](https://img.shields.io/badge/Build-Maven-102A43?style=for-the-badge&logo=apachemaven&logoColor=white)
 ![JUnit 5](https://img.shields.io/badge/Tests-JUnit_5-007C78?style=for-the-badge&logo=junit5&logoColor=white)
-![COM336](https://img.shields.io/badge/Course-COM336-D99524?style=for-the-badge)
+![COMP336](https://img.shields.io/badge/Course-COM336-D99524?style=for-the-badge)
 
 **Birzeit University · Design and Analysis of Algorithms · Project 1 · Fall 2026/2027**
 
