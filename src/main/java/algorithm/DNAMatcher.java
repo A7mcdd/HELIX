@@ -13,6 +13,7 @@ public class DNAMatcher {
 
         return (2.0*lcsLength / ((double) length1+length2)) *100;
     }
+    //Time: O(1)  | Space: O(1)
 
     //compare crime DNA with one suspect
     private MatchResult matchOne(String crimeDNA, Suspect suspect){
@@ -27,6 +28,7 @@ public class DNAMatcher {
 
         return new MatchResult(suspect,length,sequence,similarity);
     }
+    //Time: O(m * n) | Space: O(m * n)
 
     //assign ranks and handel equals scores
     private void assignRanks(MatchResult[] results){
@@ -47,6 +49,7 @@ public class DNAMatcher {
         }
 
     }
+    //Time: O(k) | Space: O(1)
 
     public int getTopCount(MatchResult[] results){
         int count =0;
@@ -56,6 +59,7 @@ public class DNAMatcher {
         }
         return count;
     }
+    //Time: O(k) worst case | Space: O(1)
 
     //we compare crime DNA with all suspects
     public MatchResult[] matchAll(String crimeDNA, SuspectList suspects){
@@ -86,6 +90,8 @@ public class DNAMatcher {
 
         return results;
     }
+    //Time: O(k * m * n + k log k) | Extra space: O(k + m * n), excluding output
+    //k = suspects, m = sample length, n = maximum suspect length
 
     public long getMatchingTime() {
         return matchingTime;

@@ -60,7 +60,6 @@ public class TableFactory {
             }
         });
         table.getColumns().add(score);
-        column(table, "LCS", 180, r -> r.getLcsSequence());
         setup(table, "Run matching to see ranked results.");
         return table;
     }

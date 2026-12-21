@@ -1,6 +1,6 @@
 package gui;
 
-import algorithm.DNAMatcher;
+import algorithm.DNAMatcher1D;
 import datastructures.SuspectList;
 import file.*;
 import model.*;
@@ -21,7 +21,7 @@ import java.util.function.Consumer;
 
 public class MainWindow {
     private final Stage stage;
-    private final DNAMatcher matcher = new DNAMatcher();
+    private final DNAMatcher1D matcher = new DNAMatcher1D();
     private SuspectList suspects = new SuspectList();
     private String crimeDNA = "";
     private boolean busy;
@@ -229,13 +229,18 @@ public class MainWindow {
         FileChooser chooser = new FileChooser();
         chooser.setTitle("Export all ranked results");
         chooser.setInitialFileName("helix-results.csv");
-        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("CSV", "*.csv"));
+        FileChooser.ExtensionFilter scores = new FileChooser.ExtensionFilter("Rankings only", "*.csv");
+        FileChooser.ExtensionFilter full = new FileChooser.ExtensionFilter("Rankings with LCS sequences (slower)", "*.csv");
+        chooser.getExtensionFilters().addAll(scores, full);
+        chooser.setSelectedExtensionFilter(scores);
         File destination = chooser.showSaveDialog(stage);
         if (destination == null) return;
+        boolean includeLCS = chooser.getSelectedExtensionFilter() == full;
+        String sampleDNA = crimeDNA;
         MatchResult[] snapshot = matches;
         background("Exporting…", () -> {
             try (BufferedWriter writer = Files.newBufferedWriter(destination.toPath())) {
-                writer.write("Rank,Suspect ID,DNA Length,LCS Length,Similarity (%),LCS");
+                writer.write("Rank,Suspect ID,DNA Length,LCS Length,Similarity (%)" + (includeLCS ? ",LCS" : ""));
                 writer.newLine();
                 for (MatchResult r : snapshot) {
                     String id = r.getSuspect().getId();
@@ -243,7 +248,8 @@ public class MainWindow {
                     if ("=+-@".indexOf(id.charAt(0)) >= 0) id = "'" + id;
                     String quoted = "\"" + id.replace("\"", "\"\"") + "\"";
                     writer.write(r.getRank()+","+quoted+","+r.getSuspect().getLength()+","
-                            +r.getLcsLength()+","+r.getSimilarity()+","+r.getLcsSequence());
+                            +r.getLcsLength()+","+r.getSimilarity());
+                    if (includeLCS) writer.write("," + TopMatchesView.sequenceFor(sampleDNA, r));
                     writer.newLine();
                 }
             }
@@ -342,7 +348,7 @@ public class MainWindow {
             tabs.getSelectionModel().select(ranked);
             results.getSelectionModel().selectFirst();
             results.scrollTo(0);
-            top.display(rows, matcher.getTopCount(rows), r -> {
+            top.display(rows, matcher.getTopCount(rows), dna, r -> {
                 search.clear();
                 results.getSelectionModel().select(r);
                 results.scrollTo(r);

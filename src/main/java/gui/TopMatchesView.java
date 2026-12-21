@@ -1,5 +1,7 @@
 package gui;
 
+import algorithm.LCS;
+import javafx.concurrent.Task;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
@@ -23,6 +25,9 @@ public class TopMatchesView extends VBox {
     private final HBox navigation = new HBox(6);
 
     private MatchResult[] results;
+    private String sampleDNA;
+    private String[] sequences;
+    private Task<Void> loading;
 
     private int count;
     private int currentPage;
@@ -114,7 +119,12 @@ public class TopMatchesView extends VBox {
     // Clear previous results
     public void clear() {
 
+        if (loading != null) loading.cancel();
+        loading = null;
+        navigation.setDisable(false);
         results = null;
+        sequences = null;
+        sampleDNA = null;
         count = 0;
 
         currentPage = 0;
@@ -131,7 +141,7 @@ public class TopMatchesView extends VBox {
     }
 
     // Display top matches including ties
-    public void display(MatchResult[] rows, int count,
+    public void display(MatchResult[] rows, int count, String sampleDNA,
                         Consumer<MatchResult> select) {
 
         clear();
@@ -141,6 +151,8 @@ public class TopMatchesView extends VBox {
         }
 
         this.results = rows;
+        this.sampleDNA = sampleDNA;
+        sequences = new String[count];
         this.count = count;
         this.select = select;
 
@@ -190,14 +202,60 @@ public class TopMatchesView extends VBox {
         // Remove previous cards
         cards.getChildren().clear();
 
-        // Create only visible cards
-        for (int i = start; i < end; i++) {
-
-            cards.getChildren().add(
-                    createCard(results[i]));
+        updateNavigation();
+        if (sequences[start] != null) {
+            showCards(start, end);
+            return;
         }
 
-        updateNavigation();
+        // Reconstruct only this page, one table at a time.
+        navigation.setDisable(true);
+        cards.getChildren().add(new Label("Preparing sequences…"));
+        MatchResult[] rows = results;
+        String dna = sampleDNA;
+        String[] cache = sequences;
+        Task<Void> task = new Task<>() {
+            @Override protected Void call() {
+                for (int i = start; i < end && !isCancelled(); i++) {
+                    cache[i] = sequenceFor(dna, rows[i]);
+                }
+                return null;
+            }
+        };
+        loading = task;
+        task.setOnSucceeded(e -> {
+            if (loading != task) return;
+            loading = null;
+            navigation.setDisable(false);
+            showCards(start, end);
+        });
+        task.setOnFailed(e -> {
+            if (loading != task) return;
+            loading = null;
+            navigation.setDisable(false);
+            cache[start] = null;
+            cards.getChildren().setAll(new Label("Could not reconstruct this page. Rankings are still available."));
+        });
+        Thread worker = new Thread(task);
+        worker.setDaemon(true);
+        worker.start();
+    }
+
+    static String sequenceFor(String dna, MatchResult result) {
+        if (result.getLcsSequence() != null) return result.getLcsSequence();
+        String other = result.getSuspect().getDnaSequence();
+        if (result.getLcsLength() == dna.length()) return dna;
+        if (result.getLcsLength() == other.length()) return other;
+        LCS table = new LCS(dna, other);
+        table.buildTable();
+        return table.reconstructLCS();
+    }
+
+    private void showCards(int start, int end) {
+        cards.getChildren().clear();
+        for (int i = start; i < end; i++) {
+            cards.getChildren().add(createCard(results[i], sequences[i]));
+        }
     }
 
     // Update page number and button states
@@ -213,7 +271,7 @@ public class TopMatchesView extends VBox {
     }
 
     // Create a single result card
-    private VBox createCard(MatchResult result) {
+    private VBox createCard(MatchResult result, String lcs) {
 
         Label name = new Label(
                 "#" + result.getRank()
@@ -230,7 +288,7 @@ public class TopMatchesView extends VBox {
 
         // Read-only LCS sequence
         TextField sequence = new TextField(
-                result.getLcsSequence());
+                lcs);
 
         sequence.setPromptText("No common bases");
         sequence.setEditable(false);
@@ -239,7 +297,7 @@ public class TopMatchesView extends VBox {
         sequence.getStyleClass().add("sequence");
 
         sequence.setTooltip(new Tooltip(
-                result.getLcsSequence()));
+                lcs));
 
         // Card layout
         VBox card = new VBox(4, name, score, sequence);

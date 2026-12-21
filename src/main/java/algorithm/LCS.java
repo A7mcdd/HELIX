@@ -12,11 +12,13 @@ public class LCS {
         //The initial DP with Extra row and column
         dp = new int [firstSequence.length()+1][secondSequence.length()+1];
     }
+    // Time: O((m+1) * (n+1)) | Space: O((m+1) * (n+1))
 
     //check if two char matches
     public boolean isMatch(int i,int j){
         return  firstSequence.charAt(i-1) == secondSequence.charAt(j-1);
     }
+    //Time: O(1) | Space: O(1)
 
     //calculate and store one DP Cell
     public int calculateCell(int i,int j){
@@ -28,6 +30,7 @@ public class LCS {
 
         return dp[i][j];
     }
+    //Time: O(1) | Space: O(1)
     //note: i separated it from the original function so i could use it in the visualization;
 
     //fill DP table
@@ -39,16 +42,19 @@ public class LCS {
 
         }
     }
+    // Time: O(m * n) | Extra space: O(1) after table allocation
 
     //LCS length
     public int getLength(){
         return dp[firstSequence.length()][secondSequence.length()];
     }
+    // Time: O(1) | Space: O(1)
 
     //to read any cell in visualization
     public int getValue(int i,int j) {
         return dp[i][j];
     }
+    // Time: O(1) | Space: O(1)
 
     //reconstruct the LCS using back tracking
     public String reconstructLCS(){
@@ -70,6 +76,7 @@ public class LCS {
         }
         return result.reverse().toString();
     }
+    //Time: O(m + n) | Space: O(L), L = LCS length
 
     //reset all DP cells for visualization
     public void resetTable(){
@@ -79,6 +86,7 @@ public class LCS {
             }
         }
     }
+    //Time: O((m+1) * (n+1)) | Space: O(1)
 
 
 }

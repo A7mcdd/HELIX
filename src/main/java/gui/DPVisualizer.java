@@ -1,6 +1,7 @@
 package gui;
 
 import algorithm.LCS;
+import algorithm.LCS1D;
 import model.MatchResult;
 import javafx.animation.*;
 import javafx.stage.*;
@@ -30,6 +31,10 @@ public class DPVisualizer extends VBox {
     private MatchResult[] rows;
     private String x, y;
     private LCS table;
+    private LCS1D rolling;
+    private final CheckBox full = new CheckBox("Full table (2D)");
+    private final Label axes = new Label();
+    private final Label legend = new Label("1D • Two rolling rows");
     private IntConsumer selectRow;
     private long step, total;
     private int index = -1, version;
@@ -88,6 +93,11 @@ public class DPVisualizer extends VBox {
         next.setOnAction(e -> jump(step+1));
         finish.setOnAction(e -> jump(limit()));
         reset.setOnAction(e -> jump(0));
+        full.setOnAction(e -> {
+            if (index >= 0) load(index);
+        });
+        axes.setWrapText(true);
+        legend.setWrapText(true);
         path.setOnAction(e -> jump(path.isSelected() ? 0 : total));
         HBox controls = line(reset, prev, play, next, finish, new Label("Speed"), speed, rate, path);
         HBox sample = line(new Label("Suspect"), choice, stepLabel, progress, fullscreen);
@@ -131,7 +141,7 @@ public class DPVisualizer extends VBox {
         details.setWrapText(true);
         VBox inspector = new VBox(13,title,details,bases,rule,info,new Separator(),
                 key("#007970","Current cell"), key("#bbdafe","Source cells"),
-                key("#d4f4de","Matching bases"), key("#ffbd45","LCS path"));
+                key("#d4f4de","Matching bases"), legend);
         inspector.getStyleClass().add("inspector");
         inspector.setPrefWidth(264);
         ScrollPane panel = new ScrollPane(inspector);
@@ -152,7 +162,7 @@ public class DPVisualizer extends VBox {
             Clipboard.getSystemClipboard().setContent(content);
         });
         getChildren().addAll(sample, new Separator(),
-                line(new Label("Rows ↓ Crime DNA     Columns → Suspect DNA"),minus,zoomText,plus,auto,followCell),
+                line(full,axes,minus,zoomText,plus,auto,followCell),
                 middle,controls,line(new Label("LCS"),answer,copy));
         lock(true);
     }
@@ -195,6 +205,7 @@ public class DPVisualizer extends VBox {
         version++;
         index = -1;
         rows = null;
+        rolling = null;
         table = null;
         leftPath = rightPath = null;
         choice.getItems().clear();
@@ -235,6 +246,7 @@ public class DPVisualizer extends VBox {
         String first = x, second = y;
         total = (long)x.length()*y.length();
         table = null;
+        rolling = null;
         step = 0;
         choice.setDisable(true);
         details.setText("Crime sample: "+x.length()+" bases\nSuspect: "+y.length()+" bases\nSimilarity: "+TableFactory.percent(rows[n]));
@@ -246,6 +258,22 @@ public class DPVisualizer extends VBox {
         lock(true);
         progress.setProgress(-1);
         stepLabel.setText("");
+        if (!full.isSelected()) {
+            rolling = new LCS1D(x, y);
+            axes.setText(x.length() >= y.length() ? "Rows: Crime   Columns: Suspect"
+                    : "Rows: Suspect   Columns: Crime");
+            legend.setText("1D • Previous and current rows");
+            choice.setDisable(false);
+            lock(false);
+            path.setDisable(true);
+            path.setTooltip(new Tooltip("Select Full table (2D) to trace the LCS."));
+            layoutMatrix();
+            move(0);
+            return;
+        }
+        axes.setText("Rows: Crime   Columns: Suspect");
+        legend.setText("Gold • LCS path");
+        path.setTooltip(null);
         info.setText("Preparing the DP table…");
         Task<LCS> task = new Task<>() {
             @Override protected LCS call() {
@@ -307,6 +335,10 @@ public class DPVisualizer extends VBox {
     private long limit() { return path.isSelected() ? traceCount : total; }
 
     private void move(long target) {
+        if (rolling != null) {
+            moveRows(Math.max(0, Math.min(total, target)));
+            return;
+        }
         step = Math.max(0,Math.min(limit(),target));
         boolean end = step == limit();
         if (end) pause();
@@ -352,6 +384,86 @@ public class DPVisualizer extends VBox {
         draw();
     }
 
+    // A previous step may need a row that has already been overwritten.
+    private void moveRows(long target) {
+        if (target == 0) {
+            rolling = new LCS1D(x, y);
+        } else if (target == step + 1) {
+            rolling.nextCell();
+        } else if (target != step) {
+            pause();
+            lock(true);
+            choice.setDisable(true);
+            full.setDisable(true);
+            info.setText("Replaying rolling rows…");
+            int ticket = ++version;
+            String first = x, second = y;
+            Task<LCS1D> replay = new Task<>() {
+                @Override protected LCS1D call() {
+                    LCS1D state = new LCS1D(first, second);
+                    for (long k = 0; k < target; k++) state.nextCell();
+                    return state;
+                }
+            };
+            replay.setOnSucceeded(e -> {
+                if (version != ticket) return;
+                rolling = replay.getValue();
+                choice.setDisable(false);
+                full.setDisable(false);
+                lock(false);
+                path.setDisable(true);
+                showRows(target);
+            });
+            replay.setOnFailed(e -> {
+                if (version != ticket) return;
+                full.setDisable(false);
+                choice.setDisable(false);
+                lock(false);
+                path.setDisable(true);
+                showRows(step);
+                info.setText("Could not replay these rows.");
+            });
+            Thread worker = new Thread(replay);
+            worker.setDaemon(true);
+            worker.start();
+            return;
+        }
+        showRows(target);
+    }
+
+    private void showRows(long target) {
+        step = target;
+        boolean end = step == total;
+        if (end) pause();
+        prev.setDisable(step == 0);
+        next.setDisable(end);
+        finish.setDisable(end);
+        play.setDisable(end);
+        progress.setProgress(total == 0 ? 1 : (double)step / total);
+        stepLabel.setText("Step " + step + " / " + total);
+        answer.setPromptText("Select Full table (2D) for the sequence and Trace LCS");
+        int i = rolling.getRow(), j = rolling.getColumn();
+        if (step == 0) {
+            horizontal.setValue(0);
+            bases.setText("Base case");
+            rule.setText("Previous starts at zero. Current[0] stays zero.");
+            info.setText("Next fills one cell. At the next row, the two arrays swap roles.");
+        } else {
+            char a = rolling.getRows().charAt(i-1), b = rolling.getColumns().charAt(j-1);
+            bases.setText(a + (a == b ? " = " : " ≠ ") + b);
+            rule.setText(a == b ? "Match: previous[j−1] + 1"
+                    : "Mismatch: max(previous[j], current[j−1])");
+            String formula = a == b ? rolling.getPrevious(j-1) + " + 1"
+                    : "max(" + rolling.getPrevious(j) + ", " + rolling.getCurrent(j-1) + ")";
+            info.setText("Row " + i + ", column " + j + "\ncurrent[" + j + "] = "
+                    + formula + " = " + rolling.getCurrent(j)
+                    + (end ? "\nLCS length: " + rolling.getCurrent(j)
+                    : j == rolling.getColumns().length() ? "\nNext swaps the rows." : ""));
+            if (followCell.isSelected()) follow(horizontal, j, visibleCols());
+        }
+        draw();
+    }
+
     private int currentRow() {
         if (step == 0) return 0;
         return path.isSelected() ? traceRow[(int)step-1] : (int)((step-1)/y.length())+1;
@@ -362,7 +474,10 @@ public class DPVisualizer extends VBox {
         return path.isSelected() ? traceCol[(int)step-1] : (int)((step-1)%y.length())+1;
     }
     private int visibleRows() { return Math.max(2,(int)canvas.getHeight()/H-1); }
-    private int visibleCols() { return Math.max(2,(int)canvas.getWidth()/W-1); }
+    private int visibleCols() {
+        if (rolling != null) return Math.max(1, (int)((canvas.getWidth()-135)/W));
+        return Math.max(2,(int)canvas.getWidth()/W-1);
+    }
 
     private void follow(ScrollBar bar,int position,int count) {
         if (position < bar.getValue()+1 || position >= bar.getValue()+count)
@@ -370,6 +485,17 @@ public class DPVisualizer extends VBox {
     }
 
     private void layoutMatrix() {
+        if (rolling != null) {
+            int width = rolling.getColumns().length()+1;
+            if (fit) zoom = Math.max(.62, Math.min(1.5,(canvas.getWidth()-135)/(42.0*width)));
+            W = (int)(42*zoom);
+            H = (int)(32*zoom);
+            zoomText.setText(Math.round(100*zoom)+"%");
+            configure(vertical, 2, 2);
+            configure(horizontal, width, visibleCols());
+            draw();
+            return;
+        }
         if (table == null) return;
         if (fit) {
             double sx = canvas.getWidth() / (42.0*(y.length()+2));
@@ -397,6 +523,10 @@ public class DPVisualizer extends VBox {
     private void draw() {
         GraphicsContext g = canvas.getGraphicsContext2D();
         g.clearRect(0,0,canvas.getWidth(),canvas.getHeight());
+        if (rolling != null) {
+            drawRows(g);
+            return;
+        }
         if (table == null) return;
         int a = (int)vertical.getValue(), b = (int)horizontal.getValue();
         int i = currentRow(), j = currentColumn();
@@ -432,6 +562,38 @@ public class DPVisualizer extends VBox {
                 boolean current = step>0 && r==i && c==j ;
                 paint(g,c-b+1,r-a+1,text,current?"#007970":color,current);
             }
+        }
+        g.restore();
+    }
+
+    private void drawRows(GraphicsContext g) {
+        int i = rolling.getRow(), j = rolling.getColumn();
+        String cols = rolling.getColumns();
+        int start = (int)horizontal.getValue();
+        int end = Math.min(cols.length(), start + visibleCols()-1);
+        boolean match = j > 0 && rolling.getRows().charAt(i-1) == cols.charAt(j-1);
+        g.save();
+        g.translate(135 + Math.max(0,(canvas.getWidth()-135-(end-start+1)*W)/2),
+                Math.max(0,(canvas.getHeight()-3*H)/2));
+        g.setTextBaseline(VPos.CENTER);
+        g.setTextAlign(TextAlignment.RIGHT);
+        g.setFill(Color.web("#193951"));
+        g.setFont(Font.font("Segoe UI", FontWeight.BOLD, 13));
+        g.fillText("Previous · " + (i-1), -10, H*1.5, 120);
+        g.fillText("Current · " + i + " (" + rolling.getRows().charAt(i-1) + ")", -10, H*2.5, 120);
+        g.setTextAlign(TextAlignment.CENTER);
+        g.setFont(Font.font("Segoe UI",FontWeight.BOLD,Math.max(10,Math.min(17,H*.43))));
+        for (int c=start; c<=end; c++) {
+            int pos = c-start;
+            paint(g,pos,0,c==0?"∅":""+cols.charAt(c-1),
+                    c==0?"#183954":baseColor(cols.charAt(c-1)),true);
+            boolean source = j>0 && c==(match ? j-1 : j);
+            paint(g,pos,1,""+rolling.getPrevious(c),source?"#bbdafe":"#e2eaf4",false);
+            boolean active = j>0 && c==j;
+            String color = active ? "#007970" : c>j ? "#f6f8fa"
+                    : !match && c==j-1 ? "#bbdafe"
+                    : c>0 && rolling.getRows().charAt(i-1)==cols.charAt(c-1) ? "#d4f4de" : "#eef4f9";
+            paint(g,pos,2,c<=j?""+rolling.getCurrent(c):"",color,active);
         }
         g.restore();
     }

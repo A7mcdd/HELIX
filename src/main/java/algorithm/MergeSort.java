@@ -12,6 +12,7 @@ public class MergeSort {
 
         mergeSort(results,temp,0,results.length-1);
     }
+    //Time: O(n log n) | Space: O(n) including temp
     public static void mergeSort(MatchResult[] results,MatchResult[] temp,int left,int right){
         //base case
         if (left>=right){
@@ -26,6 +27,7 @@ public class MergeSort {
         //merge both sorted halves
         merge(results, temp, left, mid, right);
     }
+    //Time: O(n log n) | Stack: O(log n), temp already allocated
     public static void merge(MatchResult[] results,MatchResult[] temp,int left, int mid,int right){
         //pointers
         int i = left;
@@ -60,4 +62,5 @@ public class MergeSort {
         }
 
     }
+    //Time: O(n) | Extra space: O(1) using the shared temp array
 }

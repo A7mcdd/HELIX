@@ -32,7 +32,7 @@ The [main view](screenshots/results.png) above shows the top matches alongside t
 
 ### 2 · Dynamic programming walkthrough
 
-Step through the table with **Next** or run it with **Play**. Rows represent prefixes of the crime-scene sample and columns represent prefixes of the selected suspect’s sequence. Use **Trace LCS** to see which diagonal steps contribute a base to the result.
+Start with **Previous** and **Current**, the two arrays used for matching. The shorter sequence runs across the columns. Select **Full table (2D)** to enable backtracking. Step through the table with **Next** or run it with **Play**. Rows represent prefixes of the crime-scene sample and columns represent prefixes of the selected suspect’s sequence. Use **Trace LCS** to see which diagonal steps contribute a base to the result.
 
 ![Dynamic programming matrix with cell values and the LCS backtracking path](screenshots/dp.png)
 
@@ -43,6 +43,10 @@ Compare the time spent matching sequences with the time spent sorting results. T
 ![HELIX performance view comparing matching and sorting times](screenshots/performance.png)
 
 ## How matching works
+
+### Match with two rows
+
+The application uses `DNAMatcher1D` and `LCS1D` for ranking. Each comparison keeps two rows with the shorter sequence across the columns. The original `DNAMatcher` remains available for comparison tests.
 
 ### Build the table
 
@@ -70,12 +74,13 @@ For a sample of length `m`, a suspect sequence of length `n`, and `k` accepted r
 
 | Operation | Time | Extra space |
 | --- | --- | --- |
-| Build one DP table | O(m × n) | O(m × n) |
+| Score one pair with two rows | O(m × n) | O(min(m, n)) |
+| Build one full table on demand | O(m × n) | O(m × n) |
 | Reconstruct one LCS | O(m + n) | O(min(m, n)) for the sequence |
 | Sort all results | O(k log k) | O(k) |
 | Assign ranks | O(k) | O(1) |
 
-Each comparison builds its own table. The ranking stores the resulting lengths, subsequences, and scores. The visualizer rebuilds the table for the selected pair.
+Rankings store lengths and scores. Top cards reconstruct sequences on demand and cache the text for visited pages. The visualizer builds a full table for the selected pair. The CSV save dialog defaults to rankings only. Select **Rankings with LCS sequences** to reconstruct each sequence during export. Matching times exclude these operations.
 
 ## Input files
 

@@ -46,9 +46,9 @@ public class PerformanceView extends VBox {
         addBar(series,"Ranking",Math.max(0,total-match-sort));
         chart.getData().add(series);
         VBox.setVgrow(chart,Priority.ALWAYS);
-        Label notes = new Label("LCS per pair: O(m × n) time and space    •    Merge sort: O(k log k) time, O(k) space\n"
+        Label notes = new Label("1D matching: O(m × n) time, O(min(m, n)) space    •    Merge sort: O(k log k) time, O(k) space\n"
                 + "m, n = sequence lengths   /   k = suspects. Cell count excludes the zero borders.\n"
-                + "Single run, excluding file loading and rendering. Matching includes result allocation.");
+                + "Timing excludes file I/O and display. On-demand 2D tables use O(m × n) space per pair.");
         notes.setWrapText(true);
         getChildren().setAll(metrics,chart,notes);
     }

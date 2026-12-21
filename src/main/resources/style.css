@@ -77,3 +77,14 @@
 .table-cell { -fx-font-size: 13px; }
 .card { -fx-border-color: #dce7f1; -fx-border-radius: 10; }
 .text-field:readonly { -fx-background-color: #eaf2f7; }
+
+/* Replace the inner focus rectangle with an underline. */
+.tab-pane > .tab-header-area > .headers-region > .tab .focus-indicator {
+    -fx-opacity: 0;
+    -fx-border-color: transparent;
+}
+.tab-pane:focused > .tab-header-area > .headers-region > .tab:selected {
+    -fx-background-color: #50d1c1, #143853;
+    -fx-background-insets: 0, 0 0 3 0;
+    -fx-background-radius: 7 7 0 0, 7 7 0 0;
+}
