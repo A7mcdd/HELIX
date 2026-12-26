@@ -6,7 +6,7 @@
 ![JUnit 5](https://img.shields.io/badge/Tests-JUnit_5-007C78?style=for-the-badge&logo=junit5&logoColor=white)
 ![COMP336](https://img.shields.io/badge/Course-COM336-D99524?style=for-the-badge)
 
-**Birzeit University · Design and Analysis of Algorithms · Project 1 · Fall 2026/2027**
+**Design and Analysis of Algorithms · Project 1 · Fall 2026/2027**
 
 HELIX compares a crime-scene DNA sample with a collection of suspect sequences. It ranks each match and lets you follow the **Longest Common Subsequence (LCS)** calculation from the first cell of the dynamic programming table to the final sequence.
 
